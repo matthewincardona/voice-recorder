@@ -362,11 +362,8 @@ body.studio .take-pill { display: none; }
 .export-menu .fmt-hint { color: var(--muted); font-size: 11px; justify-self: end; }
 .export-menu .fmt-opts {
   margin-top: 4px; padding: 10px 10px 6px; border-top: 1px solid var(--card-edge);
-  display: flex; flex-direction: column; gap: 8px; transition: opacity .15s;
+  display: flex; flex-direction: column; gap: 8px;
 }
-.export-menu .fmt-opts + .fmt-opts { margin-top: 0; }
-.export-menu .fmt-opts.inactive { opacity: 0.55; }
-.export-menu .fmt-opts.inactive:hover, .export-menu .fmt-opts.inactive:focus-within { opacity: 0.85; }
 .export-menu .fmt-opts-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--muted); }
 .export-menu .fmt-opts-label em { font-style: normal; letter-spacing: 0.04em; color: var(--faint); margin-left: 4px; }
 .export-menu .fmt-opts-row { display: flex; gap: 4px; }

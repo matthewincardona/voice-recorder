@@ -252,7 +252,7 @@
   const smaller = kbps => { const r = WAV_KBPS / kbps; return r < 3 ? r.toFixed(1) : String(Math.round(r)); };
   const FORMATS = {
     wav: {
-      label: 'WAV', storeKey: 'vr.wavBits', fallback: 16, group: 'WAV BIT DEPTH',
+      label: 'WAV', storeKey: 'vr.wavBits', fallback: 24, group: 'WAV BIT DEPTH',
       options: [
         { value: 16, short: '16-bit', name: '16-bit',
           note: 'CD quality. Plays everywhere: sharing, listening, most editing.' },
@@ -324,11 +324,13 @@
       const item = document.createElement('button');
       item.type = 'button'; item.setAttribute('role', 'menuitemradio'); item.dataset.format = f;
       item.innerHTML = `<span class="fmt-check">✓</span><span class="fmt-name">${info.label}</span><span class="fmt-hint"></span>`;
-      item.addEventListener('click', () => { EX.setFormat(f); close(true); });
+      // Switching format keeps the menu open so that format's quality row shows up;
+      // clicking the format that's already selected just closes it.
+      item.addEventListener('click', () => { if (EX.format === f) close(true); else EX.setFormat(f); });
       menu.appendChild(item);
     }
-    // One row of quality choices per format, each with a "good for" note underneath that
-    // describes the option you're pointing at (or the selected one).
+    // One row of quality choices per format (only the selected format's row is shown), with
+    // a "good for" note underneath for the option you're pointing at (or the selected one).
     const groups = [];
     for (const [f, info] of Object.entries(FORMATS)) {
       const g = document.createElement('div');
@@ -383,7 +385,7 @@
         });
         for (const { f, g, reset } of groups) {
           g.querySelectorAll('[data-opt]').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.opt) === EX.quality[f])));
-          g.classList.toggle('inactive', EX.format !== f);
+          g.hidden = EX.format !== f;
           reset();
         }
       },
@@ -423,7 +425,7 @@
     if (!ctl) return;
     e.stopImmediatePropagation();
     const formats = [...ctl.root.querySelectorAll('[data-format]')];
-    const groupItems = [...ctl.root.querySelectorAll('.fmt-opts')].map(g => [...g.querySelectorAll('[data-opt]')]);
+    const groupItems = [...ctl.root.querySelectorAll('.fmt-opts:not([hidden])')].map(g => [...g.querySelectorAll('[data-opt]')]);
     const rows = [...formats, ...groupItems.map(items => items.find(b => b.getAttribute('aria-checked') === 'true') || items[0])];
     const a = document.activeElement, inGroup = groupItems.find(items => items.includes(a));
     const row = inGroup ? formats.length + groupItems.indexOf(inGroup) : rows.indexOf(a);
