@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Recorder</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0567a'/%3E%3Cstop offset='1' stop-color='%239b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url%28%23g%29'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23141018'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23f0567a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="mode-switch" role="tablist" aria-label="Mode">
+  <button role="tab" id="modePractice" aria-selected="true" title="One take at a time">Practice</button>
+  <button role="tab" id="modeStudio" aria-selected="false" title="Build a recording section by section">Studio</button>
+</div>
+<main>
+  <header>
+    <h1>Voice <em>Recorder</em></h1>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="rec-wrap">
+      <button class="rec-btn" id="recBtn" aria-label="Start recording">
+        <span class="rec-inner">
+          <span class="rec-dot"></span>
+          <span class="rec-label" id="recLabel">RECORD</span>
+        </span>
+      </button>
+    </div>
+    <div class="status" id="status">Press record or hit R. The first press asks for your microphone.</div>
+    <div class="stage-row">
+      <button class="mic-chip" id="micBtn" title="Change recording device">
+        <svg viewBox="0 0 16 16"><path d="M8 1a2.5 2.5 0 0 0-2.5 2.5v4a2.5 2.5 0 0 0 5 0v-4A2.5 2.5 0 0 0 8 1zM3.5 7h1.2a3.3 3.3 0 0 0 6.6 0h1.2a4.5 4.5 0 0 1-3.9 4.45V14h2v1.2H5.4V14h2v-2.55A4.5 4.5 0 0 1 3.5 7z"/></svg>
+        <span class="mic-name" id="micName">Choose microphone</span>
+        <span class="caret">▾</span>
+      </button>
+      <div class="take-pill" title="Takes recorded so far">
+        TAKE <b id="takeNum">0</b>
+        <button id="takeReset" title="Reset take counter">RESET</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="mic-dialog" id="micDialog" aria-labelledby="micDialogTitle">
+    <form method="dialog">
+      <span class="card-title" id="micDialogTitle">Recording device</span>
+      <div class="mic-list" id="micList" role="radiogroup" aria-labelledby="micDialogTitle"></div>
+      <p class="dlg-hint" id="micHint"></p>
+      <div class="dlg-actions">
+        <button type="button" class="t-btn" id="micAllow" hidden>Allow microphone</button>
+        <button type="button" class="t-btn" id="micRefresh">Refresh</button>
+        <span class="spacer"></span>
+        <button class="t-btn primary" value="done">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Level</span>
+      <span class="clock" id="clock">00:00<small>.0</small></span>
+    </div>
+    <div class="meter-row">
+      <div class="meter" id="meter">
+        <div class="meter-fill" id="meterFill"></div>
+        <div class="meter-peak" id="meterPeak"></div>
+      </div>
+      <div class="db-readout" id="dbReadout"><b>—</b> dBFS</div>
+    </div>
+    <div class="meter-scale"><span>-60</span><span>-48</span><span>-36</span><span>-24</span><span>-12</span><span>0 dB</span></div>
+  </section>
+
+
+  <div id="practiceView">
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Waveform</span>
+        <span class="card-title" id="waveNote"></span>
+      </div>
+      <div class="wave-box" id="waveBox">
+        <canvas id="wave"></canvas>
+        <div class="wave-empty" id="waveEmpty">No recording yet</div>
+      </div>
+
+      <div class="transport">
+        <button class="t-btn" id="toStartBtn" title="Back to start" disabled>
+          <svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg>
+        </button>
+        <button class="t-btn primary" id="playBtn" title="Play / pause (Space)" disabled>
+          <svg viewBox="0 0 16 16" id="playIcon"><path d="M4 2v12l10-6z"/></svg>
+        </button>
+        <button class="t-btn" id="stopBtn" title="Stop (Space)" disabled>
+          <svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></svg>
+        </button>
+        <span class="t-time" id="tTime">0:00.0 / 0:00.0</span>
+        <span class="spacer"></span>
+        <button class="t-btn" id="sendBtn" title="Add this take to the end of the Studio timeline" disabled>
+          <svg viewBox="0 0 16 16"><path d="M1 7h9.2L7 3.8 8.4 2.4 14 8l-5.6 5.6L7 12.2 10.2 9H1z"/></svg>
+          <span id="sendLabel">TO STUDIO</span>
+        </button>
+        <div id="practiceExport"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">Recording stats</span></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-k">Duration</div><div class="stat-v" id="sDur">—</div></div>
+        <div class="stat"><div class="stat-k">File size</div><div class="stat-v" id="sSize">—</div></div>
+        <div class="stat"><div class="stat-k">Format</div><div class="stat-v" id="sFmt">—</div></div>
+        <div class="stat"><div class="stat-k">Peak</div><div class="stat-v" id="sPeak">—</div></div>
+        <div class="stat"><div class="stat-k">Average (RMS)</div><div class="stat-v" id="sRms">—</div></div>
+        <div class="stat"><div class="stat-k">Clipped samples</div><div class="stat-v" id="sClip">—</div></div>
+      </div>
+    </section>
+
+    <div class="keys"><kbd>R</kbd> record / stop &nbsp;·&nbsp; <kbd>Space</kbd> stop (or play / pause when not recording)</div>
+  </div>
+
+  <div id="studioView" hidden>
+    <section class="card take-card" id="takeCard" hidden>
+      <div class="card-head">
+        <span class="card-title" id="takeTitle">New take</span>
+        <span class="card-title" id="takeNote"></span>
+      </div>
+      <div class="wave-box small"><canvas id="takeWave"></canvas></div>
+      <div class="transport" id="takeActions">
+        <button class="t-btn" id="takePlay" title="Play / stop this take (Space)">
+          <svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg> PLAY
+        </button>
+        <span class="spacer"></span>
+        <button class="t-btn danger" id="takeReject" title="Discard this take">REJECT <kbd>Esc</kbd></button>
+        <button class="t-btn primary" id="takeAccept" title="Add this take to the end of the timeline">ACCEPT <kbd>Enter</kbd></button>
+      </div>
+    </section>
+
+    <section class="card" id="cmpCard" hidden>
+      <div class="card-head">
+        <span class="card-title" id="cmpTitle">Retry</span>
+        <span class="card-title" id="cmpNote"></span>
+      </div>
+      <div class="cmp-row" id="cmpOrigRow">
+        <div class="cmp-label">ORIGINAL<b id="cmpOrigLen">—</b></div>
+        <div class="wave-box small"><canvas id="cmpOrigWave"></canvas></div>
+        <button class="t-btn sm" id="cmpPlayOrig" title="Play the original"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></button>
+      </div>
+      <div class="cmp-row" id="cmpNewRow">
+        <div class="cmp-label">NEW ATTEMPT<b id="cmpNewLen">—</b></div>
+        <div class="wave-box small"><canvas id="cmpNewWave"></canvas><div class="wave-empty" id="cmpNewEmpty">Press R to record your new attempt</div></div>
+        <button class="t-btn sm" id="cmpPlayNew" title="Play the new attempt"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></button>
+      </div>
+      <div class="transport">
+        <button class="t-btn" id="cmpPlayBoth" title="Play the original, then the new attempt (Space)">PLAY BOTH</button>
+        <button class="t-btn" id="cmpAgain" title="Record the new attempt again">TRY AGAIN <kbd>R</kbd></button>
+        <span class="spacer"></span>
+        <button class="t-btn" id="cmpKeepOrig" title="Keep the original and delete the new attempt">KEEP ORIGINAL <kbd>O</kbd></button>
+        <button class="t-btn primary" id="cmpKeepNew" title="Replace the original with the new attempt">KEEP NEW <kbd>N</kbd></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Timeline</span>
+        <span class="card-title tl-note" id="tlNote"></span>
+      </div>
+      <div class="tl-toolbar">
+        <button class="t-btn sm" id="tlToStart" title="Back to start (Home)"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+        <button class="t-btn sm primary" id="tlPlay" title="Play / pause the timeline (Space)"><svg viewBox="0 0 16 16" id="tlPlayIcon"><path d="M4 2v12l10-6z"/></svg></button>
+        <span class="t-time" id="tlTime">0:00.0 / 0:00.0</span>
+        <span class="tl-sep"></span>
+        <button class="t-btn sm" id="tlSplit" title="Split the clip at the playhead (S)">SPLIT</button>
+        <button class="t-btn sm" id="tlRetry" title="Record the selected clip again and compare (T)">RETRY</button>
+        <button class="t-btn sm danger" id="tlDelete" title="Delete the selected clip (Delete)">DELETE</button>
+        <span class="tl-sep"></span>
+        <button class="t-btn sm" id="tlUndo" title="Undo (Ctrl+Z)">UNDO</button>
+        <button class="t-btn sm" id="tlRedo" title="Redo (Ctrl+Shift+Z)">REDO</button>
+        <span class="tl-sep"></span>
+        <button class="t-btn sm" id="tlZoomOut" title="Zoom out (−)">−</button>
+        <button class="t-btn sm" id="tlZoomIn" title="Zoom in (+)">+</button>
+        <button class="t-btn sm" id="tlFit" title="Fit the whole timeline">FIT</button>
+        <span class="spacer"></span>
+        <button class="t-btn sm" id="tlNew" title="Clear the timeline and start over">NEW</button>
+        <div id="studioExport"></div>
+      </div>
+      <div class="tl-scroll" id="tlScroll">
+        <div class="tl-inner" id="tlInner">
+          <div class="tl-ruler" id="tlRuler"></div>
+          <div class="tl-lane" id="tlLane">
+            <div class="tl-empty" id="tlEmpty">Record a take and accept it to start the timeline.</div>
+          </div>
+          <div class="tl-playhead" id="tlPlayhead"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="keys">
+      <kbd>R</kbd> record / stop · <kbd>Space</kbd> play / pause · <kbd>Enter</kbd> accept · <kbd>Esc</kbd> reject ·
+      <kbd>S</kbd> split · <kbd>T</kbd> retry · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo ·
+      drag clips to move, drag edges to trim (hold <kbd>Alt</kbd> to stop snapping)
+    </div>
+  </div>
+</main>
+
+<script src="js/core.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
