@@ -18,6 +18,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
+/* Always keep room for the scrollbar, so the page doesn't slide sideways when switching
+   between a mode that scrolls (Practice) and one that doesn't (Studio). */
+html { scrollbar-gutter: stable; }
 body {
   min-height: 100vh;
   background: radial-gradient(1200px 600px at 50% -10%, var(--bg-glow), var(--bg) 60%) fixed;
