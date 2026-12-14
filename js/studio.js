@@ -598,12 +598,12 @@
   VR.studio = {
     view,
     intro() {
-      if (!S.loaded) return 'Studio: loading your project…';
-      if (S.state === 'review') return 'Studio: accept or reject the take you just recorded.';
-      if (S.state === 'retry') return 'Studio: finish the retry, or press Esc to cancel it.';
+      if (!S.loaded) return 'Compose: loading your project…';
+      if (S.state === 'review') return 'Compose: accept or reject the take you just recorded.';
+      if (S.state === 'retry') return 'Compose: finish the retry, or press Esc to cancel it.';
       return S.clips.length
-        ? `Studio: ${S.clips.length} clip${S.clips.length > 1 ? 's' : ''}, ${U.fmtTime(timelineEnd())} long. Record the next section, or select a clip to edit it.`
-        : 'Studio: record a section, then accept it to start the timeline.';
+        ? `Compose: ${S.clips.length} clip${S.clips.length > 1 ? 's' : ''}, ${U.fmtTime(timelineEnd())} long. Record the next section, or select a clip to edit it.`
+        : 'Compose: record a section, then accept it to start the timeline.';
     },
     enter() {
       view.hidden = false;
@@ -716,7 +716,7 @@
     },
     onResize() { if (!view.hidden) render(); },
     sync() { updateButtons(); },
-    // Used by Practice's "To Studio" button. Works even while Studio is hidden.
+    // Used by Record mode's "To Compose" button. Works even while Compose is hidden.
     appendTake(samples, sampleRate) {
       const c = appendClip(samples, sampleRate);
       changed();
