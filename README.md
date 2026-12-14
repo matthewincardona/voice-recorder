@@ -4,7 +4,7 @@ A browser-based voice recorder with a dark theme. It runs entirely in your brows
 
 ## Running it
 
-Open `index.html` in Chrome (or another Chromium browser). Opening it straight from disk works. The first time you record, the browser asks for microphone access.
+Open `index.html` in Chrome (or another Chromium browser). The first time you record, the browser asks for microphone access.
 
 ## Modes
 
