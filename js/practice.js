@@ -67,8 +67,8 @@
     playBtn.disabled = stopBtn.disabled = toStartBtn.disabled = !has;
     exportCtl.setDisabled(!has);
     sendBtn.disabled = !has || take.sent;
-    sendLabel.textContent = take.sent ? 'IN STUDIO' : 'TO STUDIO';
-    sendBtn.title = take.sent ? 'This take is already on the Studio timeline' : 'Add this take to the end of the Studio timeline';
+    sendLabel.textContent = take.sent ? 'IN COMPOSE' : 'TO COMPOSE';
+    sendBtn.title = take.sent ? 'This take is already on the Compose timeline' : 'Add this take to the end of the Compose timeline';
     playIcon.innerHTML = audio.paused ? '<path d="M4 2v12l10-6z"/>' : '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>';
   }
 
@@ -97,7 +97,7 @@
     const c = VR.studio.appendTake(take.samples, take.sampleRate);
     take.sent = true;
     updateTransport();
-    VR.setStatus(`Sent practice take ${take.number} to the Studio as “${c.name}”, at ${U.fmtTime(c.start)} on the timeline.`);
+    VR.setStatus(`Sent take ${take.number} to Compose as “${c.name}”, at ${U.fmtTime(c.start)} on the timeline.`);
   });
   waveBox.addEventListener('click', e => {
     if (!take.samples || VR.recorder.recording) return;
@@ -109,7 +109,7 @@
     view,
     intro() {
       return take.samples
-        ? `Practice: take ${take.number} is loaded. Recording again replaces it.`
+        ? `Take ${take.number} is loaded. Recording again replaces it.`
         : 'Press record or hit R. The first press asks for your microphone.';
     },
     enter() { view.hidden = false; VR.ui.setIdleLabel('RECORD'); take.peaks = null; updateTransport(); },
